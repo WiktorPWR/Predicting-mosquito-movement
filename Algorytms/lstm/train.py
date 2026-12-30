@@ -66,32 +66,35 @@ def evaluate_split(net, W, norm):
     return loss_sum / w_sum, float(np.concatenate(err).mean())
 
 
-def run_dir(variant, seed, hidden, layers, batch, max_epochs):
-    v = VARIANTS[variant]
-    suffix = "".join(f"_{k}{x}" for k, x, d in (("h", hidden, v["hidden"]), ("l", layers, 1), ("b", batch, BATCH),
+def run_dir(variant, seed, hidden, layers, batch, max_epochs, variants=VARIANTS, out_dir=OUT_DIR):
+    v = variants[variant]
+    suffix = "".join(f"_{k}{x}" for k, x, d in (("h", hidden, v["hidden"]), ("l", layers, v.get("layers", 1)),
+                                                 ("b", batch, BATCH),
                                                  ("e", max_epochs, STOPPING["default"]["max_epochs"])) if x != d)
-    return OUT_DIR / (variant + suffix) / f"seed{seed}"
+    return out_dir / (variant + suffix) / f"seed{seed}"
 
 
-def main():
+def main(variants=VARIANTS, out_dir=OUT_DIR):
+    """variants / out_dir: another study can reuse this exact training (e.g. Algorytms/depth/train.py)."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("variant", choices=list(VARIANTS))
+    ap.add_argument("variant", choices=list(variants))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--threads", type=int, default=1, help="torch CPU threads (1 when several runs go in parallel)")
     ap.add_argument("--hidden", type=int, help="hidden size (default: the variant's)")
-    ap.add_argument("--layers", type=int, default=1)
+    ap.add_argument("--layers", type=int, help="number of recurrent layers (default: the variant's, else 1)")
     ap.add_argument("--batch", type=int, default=BATCH)
     ap.add_argument("--max-epochs", type=int, default=STOPPING["default"]["max_epochs"])
     ap.add_argument("--checkpoint", help="checkpoint file (default: checkpoint.pt in the run folder)")
     args = ap.parse_args()
-    v, seed = VARIANTS[args.variant], args.seed
+    v, seed = variants[args.variant], args.seed
     hidden = args.hidden or v["hidden"]
+    layers = args.layers or v.get("layers", 1)
     stop = dict(STOPPING["default"], max_epochs=args.max_epochs,
                 min_epochs=min(STOPPING["default"]["min_epochs"], args.max_epochs))
     torch.set_num_threads(args.threads)
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-    out = run_dir(args.variant, seed, hidden, args.layers, args.batch, args.max_epochs)
+    out = run_dir(args.variant, seed, hidden, layers, args.batch, args.max_epochs, variants, out_dir)
     out.mkdir(parents=True, exist_ok=True)
     ckpt_path = out / "checkpoint.pt" if args.checkpoint is None else Path(args.checkpoint)
     logf = open(out / "train.log", "a", encoding="utf-8")
@@ -108,8 +111,8 @@ def main():
     train, val = load_split("train"), load_split("val")
     norm = Normaliser(disp_std(), acc_std(train) if v["inp"] == "dispacc" else None)
     Wtr, Wva = Windows(train, norm, v["inp"], v["window"]), Windows(val, norm, v["inp"], v["window"])
-    net = RNNNet(v["cell"], N_IN[v["inp"]], hidden, STEPS, args.layers)
-    log(f"{out.parent.name} seed {seed}: {v['cell']} input {v['inp']} hidden {hidden} layers {args.layers} "
+    net = RNNNet(v["cell"], N_IN[v["inp"]], hidden, STEPS, layers)
+    log(f"{out.parent.name} seed {seed}: {v['cell']} input {v['inp']} hidden {hidden} layers {layers} "
         f"window {v['window']} batch {args.batch}, {sum(p.numel() for p in net.parameters())} parameters, "
         f"{args.threads} thread(s); train {len(Wtr)} windows, val {len(Wva)}")
     opt = torch.optim.Adam(net.parameters(), lr=LR)
@@ -161,7 +164,7 @@ def main():
     best_epoch = int(np.argmin([h["val_loss"] for h in history])) + 1
     save(out / "model.pt", net, norm, v["inp"], v["window"], history)
     (out / "history.json").write_text(json.dumps({"variant": args.variant, "seed": seed, **v, "hidden": hidden,
-                                                  "layers": args.layers, "best_epoch": best_epoch, "lr": LR,
+                                                  "layers": layers, "best_epoch": best_epoch, "lr": LR,
                                                   "batch": args.batch, "stopping": stop,
                                                   "history": history}, indent=1), encoding="utf-8")
     ckpt_path.unlink(missing_ok=True)

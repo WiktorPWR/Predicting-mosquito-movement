@@ -31,7 +31,8 @@ from Algorytms.baselines.models import ConstantVelocity
 from Algorytms.common import data
 from Algorytms.common.data import FRAME_S
 from Algorytms.common.evaluation import evaluate, trajectory_errors
-from Algorytms.common.plots import INK, INK2, MUTED, SERIES, SURFACE, _fig, _style, plot_training_curve, plt
+from Algorytms.common.plots import (INK, INK2, MARKERS, MUTED, SERIES, SURFACE, _fig, _style, dodge, horizon_axis,
+                                    plot_training_curve, plt, points, ranges, report_rows)
 from Algorytms.lstm.bench_cpu import bench
 from Algorytms.lstm.model import N_IN, SEEDS, VARIANTS, RNNNet, load, n_params, weights_bytes
 from Algorytms.lstm.train import OUT_DIR
@@ -117,30 +118,35 @@ def verdict(res, a, b, key):
     return f"{diff:+.3f} (spread {spread:.3f}) {word}" if not np.isnan(spread) else f"{diff:+.3f} {word}"
 
 
-def plot_curves(res, path, relative=False, title="LSTM vs GRU", ylim=(0.8, 1.6)):
+def plot_curves(res, path, relative=False, title="LSTM vs GRU", ylim=None):
+    """Mean error at the reported horizons (0.1 / 0.5 / 1 / 2 / 5 s): one marker per model = mean over its seeds,
+    vertical bar = min..max over the seeds; models side by side at each horizon. relative: divided by the GRU
+    baseline's mean. ylim None: fitted to the data."""
     fig, ax = _fig(figsize=(11, 5.8))
-    h = np.arange(1, MAX_H + 1) * FRAME_S
-    ref = np.mean([r["curve"] for r in res[BASE]["runs"]], axis=0) if relative else 1.0
-    colors = iter(SERIES)
-    for name, m in res.items():
-        c = np.array([r["curve"] for r in m["runs"]]) / ref
-        color, ls = (MUTED, "--") if name == CV else (next(colors), "-")
+    rows = report_rows()
+    ref = np.mean([r["curve"] for r in res[BASE]["runs"]], axis=0)[rows] if relative else 1.0
+    styles = iter(zip(SERIES, MARKERS))
+    lo, hi = np.inf, 0.0
+    for k, (name, m) in enumerate(res.items()):
+        c = np.array([r["curve"] for r in m["runs"]])[:, rows] / ref
+        color, marker = (MUTED, "x") if name == CV else next(styles)
         label = m["label"] + (f" ({len(c)} seed{'s' * (len(c) > 1)})" if name != CV and len(c) != len(SEEDS) else "")
-        if len(c) > 1:
-            ax.fill_between(h, c.min(0), c.max(0), color=color, alpha=0.18, lw=0)
-        ax.plot(h, c.mean(0), color=color, lw=1.8, ls=ls, label=label)
-    ax.set_xscale("log")
-    ax.set_xlim(h[0], h[-1])
-    ax.set_xlabel("prediction horizon [s] (log scale)", color=INK2)
+        x = np.arange(len(rows)) + dodge(k, len(res), 0.75)
+        if len(c) > 1:      # spread between seeds at this horizon: vertical bar min..max
+            ranges(ax, x, c.min(0), c.max(0), color, lw=2, alpha=0.5)
+        points(ax, x, c.mean(0), color, marker, label, ms=6)
+        lo, hi = min(lo, c.min()), max(hi, c.max())
+    horizon_axis(ax)
     if relative:
-        ax.axhline(1.0, color=INK2, lw=0.8)
-        ax.set_ylim(*ylim)
+        ax.axhline(1.0, color=INK2, lw=0.8, zorder=0)
+        ax.set_ylim(*(ylim or (lo - 0.04, hi + 0.04)))
         ax.set_ylabel("mean error / mean error of the GRU baseline", color=INK2)
-        ax.set_title("Error relative to the GRU baseline (mean of seeds, band = min–max over seeds)", color=INK, loc="left")
+        ax.set_title("Error relative to the GRU baseline (points: mean of seeds, bars: min–max over seeds)",
+                     color=INK, loc="left")
     else:
         ax.set_yscale("log")
         ax.set_ylabel("mean position error [cm] (log scale)", color=INK2)
-        ax.set_title(f"{title}: mean error vs horizon (mean of seeds, band = min–max over seeds)", color=INK, loc="left")
+        ax.set_title(f"{title}: mean error (points: mean of seeds, bars: min–max over seeds)", color=INK, loc="left")
     _style(ax)
     ax.legend(frameon=False, labelcolor=INK, loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=9)
     fig.tight_layout(); fig.savefig(path, dpi=120, facecolor=SURFACE); plt.close(fig)

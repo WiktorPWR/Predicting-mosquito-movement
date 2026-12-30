@@ -158,7 +158,7 @@ python -m Algorytms.transformer.bench_cpu --save Results/transformer/timing_rasp
 | path | content |
 |---|---|
 | `<variant>/seed<k>/model.pt` | trained network (+ architecture, normalisation, training history) |
-| `<variant>/seed<k>/history.json`, `train.log` | loss and validation error per epoch, best epoch |
+| `<variant>/seed<k>/history.json`, `train.log` | loss and validation error per epoch, best epoch (`train.log` local only, not in git) |
 | `<variant>/seed<k>/eval.json` | mean error per horizon, ADE, FDE |
 | `results.md` | results table and the decision-rule comparisons |
 | `error_vs_horizon.png`, `relative_to_gru.png` | mean of seeds with the min–max band, against the GRU baseline and LSTM B |

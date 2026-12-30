@@ -22,11 +22,11 @@ Results: [Results/baselines/](../../Results/baselines/).
 |---|---|---|---|
 | 0.01 s | 0.15 cm | **0.14 cm** | *0.17 cm* |
 | 0.05 s | **0.85 cm** | 0.86 cm | *0.84 cm* |
-| 0.1 s | 1.83 cm | 2.08 cm | ***1.76 cm*** |
-| 0.2 s | 4.16 cm | 6.04 cm | ***3.98 cm*** |
-| 0.5 s | 13.7 cm | 37.9 cm | ***13.1 cm*** |
-| 1 s | 34.8 cm | 2.59 m | ***33.6 cm*** |
-| 5 s | 2.56 m | diverges (8·10⁵ m) | ***2.48 m*** |
+| 0.1 s | 1.83 cm | 2.08 cm | ***1.74 cm*** |
+| 0.2 s | 4.16 cm | 6.04 cm | ***3.92 cm*** |
+| 0.5 s | 13.7 cm | 37.9 cm | ***12.9 cm*** |
+| 1 s | 34.8 cm | 2.59 m | ***33.3 cm*** |
+| 5 s | 2.56 m | diverges (8·10⁵ m) | ***2.46 m*** |
 
 Full tables: `summary.md` in each result folder.
 

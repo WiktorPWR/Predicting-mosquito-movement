@@ -18,7 +18,7 @@ from Algorytms.common.data import FRAME_S
 
 TAU_S = 1.0
 INTERP_STD_CM = 1.0
-SETTING_CM_S = 33.6   # chosen by the sweep (Results/kalman/sweep): 0.336 m/s
+SETTING_CM_S = 25.0   # 0.250 m/s: compromise over all horizons, fine sweep on validation (Results/kalman/sweep_fine)
 
 
 class KalmanCV:

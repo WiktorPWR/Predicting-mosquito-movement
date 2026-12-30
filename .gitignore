@@ -1,20 +1,46 @@
+# --- Python environments and caches
 .venv/
-Data/Split_data/
-Stitched_data/
-Data/Processing/
-Data/Interpolated_data/
-Data/Filtered_data/
-# no CSV data on GitHub (images are fine)
+.venv-server/
+__pycache__/
+
+# --- data: never on GitHub (source: Zenodo, see Data/README.md)
 *.csv
 *.npz
-__pycache__/
-# interactive viewer: ~50 MB, regenerate with python -m Algorytms.common.viewer
+Data/Split_data/
+Data/Stitched_data/
+Data/Interpolated_data/
+Data/Filtered_data/
+Data/Processing/
+
+# --- regenerable outputs
+# interactive 3D viewer (~170 MB): python -m Algorytms.common.viewer
 Results/viewer/
-Results/lstm/logs/
-Results/lstm/*/seed*/checkpoint.pt
-# server bundle / results archive (python -m server.make_bundle)
+# copies of the Results/ figures ordered for the report: python -m Algorytms.collect_figures
+Figures/
+
+# --- training by-products (history.json keeps the same per-epoch numbers)
+Results/*/logs/
+Results/**/checkpoint.pt
+Results/**/progress.json
+*.log
+
+# --- server bundles and results archives (python -m server.make_bundle)
 *_server_bundle.zip
 *_results.tar.gz
-.venv-server/
-Results/transformer/logs/
-Results/transformer/*/seed*/checkpoint.pt
+
+# --- report (LaTeX, kept locally / in Overleaf) and its build files
+sprawozdanie.tex
+sprawozdanie.pdf
+*.aux
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# --- editor / OS / local tool files
+.vscode/
+.claude/
+Thumbs.db
+desktop.ini
+.DS_Store

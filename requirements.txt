@@ -9,7 +9,8 @@ pandas>=2.1        # CSV data, tables
 scipy>=1.11        # trajectory stitching (sparse bipartite matching)
 matplotlib>=3.7    # figures (PNG files, no screen needed)
 plotly>=5.0        # interactive 3D viewer
-torch>=2.1         # GRU / LSTM networks (CPU)
+torch>=2.1         # GRU / LSTM networks (CPU), Kalman filter trained by gradient
+optuna>=4.0        # Bayesian optimisation of the adaptive-Q Kalman filter
 
 # Versions used to produce the results in Results/:
-# Python 3.13, numpy 2.5.3, pandas 3.0.6, scipy 1.18.1, matplotlib 3.11.2, plotly 7.1.0, torch 2.14.1+cpu
+# Python 3.13, numpy 2.5.3, pandas 3.0.6, scipy 1.18.1, matplotlib 3.11.2, plotly 7.1.0, torch 2.14.1+cpu, optuna 5.1.0

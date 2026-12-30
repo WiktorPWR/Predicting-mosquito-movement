@@ -12,6 +12,7 @@ Code only; results go to [../Results/](../Results/). Run everything from the rep
 | [gru/](gru/README.md) | GRU networks: four input representations, network size, window length, 10-step output |
 | [lstm/](lstm/README.md) | LSTM vs GRU study: LSTM variants of the selected 10-step GRU, 5 seeds each |
 | [transformer/](transformer/README.md) | small transformer encoders (3 variants, 5 seeds each) vs the GRU baseline and LSTM B |
+| [depth/](depth/README.md) | depth study: GRU and LSTM B with 2 and 3 stacked layers (5 seeds each) vs 1 layer |
 | `compare_models.py` | tables of all evaluated models; figures of the selected model of every algorithm (Kalman, particle filter, baselines, best GRU, LSTM, transformer) → `Results/comparison/`; GRU experiment figure → `Results/gru/` |
 | `benchmark.py` | final benchmark of the selected models (Kalman, particle filter, linear AR, GRU, LSTM, transformer) → `Results/benchmark/` |
 
@@ -38,7 +39,7 @@ a real measurement keeps the horizon honest for every algorithm.
 | file | content |
 |---|---|
 | `summary.md` | table per horizon + mean error per trajectory |
-| `error_vs_horizon.png` | mean, median, 25–75 % band, p95 and maximum vs horizon |
+| `error_vs_horizon.png` | mean error at 0.1 / 0.5 / 1 / 2 / 5 s as points (all horizons, median, percentiles, maximum: `summary.md`, `horizon_stats.csv`) |
 | `horizon_stats.csv` | all 500 horizons (used by `compare_models.py`) |
 | `params.json` | parameters, display name, test ids |
 | `viewer_data/` | data for the interactive 3D viewer |

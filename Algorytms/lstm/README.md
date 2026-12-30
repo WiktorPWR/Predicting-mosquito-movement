@@ -18,7 +18,7 @@
 > |---|---|---|---|---|
 > | LSTM B, seed 4 | 0.89 | 10.15 | 27.8 | 190 |
 > | GRU (10 steps) | 0.98 | 10.87 | 32.6 | 343 |
-> | Kalman | 1.76 | 13.09 | 33.6 | 248 |
+> | Kalman | 1.74 | 12.91 | 33.3 | 246 |
 >
 > Re-create the evaluation with `python -m Algorytms.lstm.run --best`.
 
@@ -134,8 +134,10 @@ Mean ± std over 5 seeds, in cm:
   the spread.
 - **Longer window (50 or 100 frames):** no gain at any horizon; at 1–5 s it is even worse than window 20.
 - **Winner: LSTM B.** It beats the GRU baseline on all five metrics by more than the seed spread. On the CPU it
-  is also 3× faster per call (PyTorch's LSTM kernel is better optimised than its GRU kernel), despite 35 % more
-  parameters.
+  is also 3× faster per call, despite 35 % more parameters. This comes from PyTorch, not from the cell: on x86
+  `nn.LSTM` runs as one fused oneDNN kernel for all time steps, `nn.GRU` as a dozen small operations per time
+  step. With oneDNN off both take ~0.75–0.80 ms, and the GRU time grows ~35 µs per window frame against ~1.5 µs
+  for the oneDNN LSTM (`python -m Algorytms.lstm.bench_cpu --scan`, `Results/lstm/timing_onednn_laptop.json`).
 - **Caveat at 5 s:** the spread between seeds is large (226 ± 61 cm). The selected seed 4 (190 cm) is the luckiest
   one at that horizon, although it was chosen on validation loss only.
 - **Training length:** most runs reached the 40-epoch limit, but the validation loss changed only in the 4th
@@ -159,7 +161,7 @@ Single steps:
 python -m Algorytms.lstm.bench_cpu --save Results/lstm/timing_raspberry.json   # on the Raspberry Pi
 ```
 
-- **Logs:** every run logs each epoch (loss, validation error, time) to `train.log` in its folder.
+- **Logs:** every run logs each epoch (loss, validation error, time) to `train.log` in its folder (local only, not in git; the same numbers are in `history.json`).
 - **Option folders:** a run with changed `--hidden/--layers/--batch/--max-epochs` goes to its own folder
   (e.g. `lstm_a_h64_l2`) and is not part of the study table.
 
@@ -175,10 +177,11 @@ Notes on the commands:
 |---|---|
 | `<variant>/seed<k>/model.pt` | trained network (+ normalisation, training history) |
 | `<variant>/seed<k>/history.json` | loss and validation error per epoch, best epoch |
-| `<variant>/seed<k>/train.log` | training log (time-stamped line per epoch) |
+| `<variant>/seed<k>/train.log` | training log, time-stamped line per epoch (local only, not in git) |
 | `bench_train_<host>.md` | training-step benchmark of a machine |
 | `<variant>/seed<k>/eval.json` | mean error per horizon, ADE, FDE |
 | `results.md` | the results table and the decision-rule comparisons |
 | `error_vs_horizon.png` | mean error vs horizon, one curve per model (mean of seeds, min–max band) |
 | `relative_to_gru.png` | the same divided by the GRU baseline |
 | `timing_laptop.json`, `timing_raspberry.json` | call times |
+| `timing_onednn_laptop.json` | call times with oneDNN on and off, and GRU vs LSTM for windows of 1 … 200 frames |

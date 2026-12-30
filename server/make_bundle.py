@@ -9,6 +9,7 @@ requirements.txt, Data/ML_dataset, Data/Benchmark and server/; plus per study:
 Usage (from the repo root, on this computer):
     .venv/Scripts/python -m server.make_bundle lstm
     .venv/Scripts/python -m server.make_bundle transformer
+    .venv/Scripts/python -m server.make_bundle depth
 """
 import sys
 import zipfile
@@ -25,6 +26,8 @@ STUDY_FILES = {
                    + [f"Results/lstm/{v}/seed{s}/{f}" for v in ("gru_base", "lstm_b") for s in range(5)
                       for f in ("eval.json", "history.json")],
 }
+# depth study (2 / 3 stacked layers): the same references as the transformer study, its own laptop timing
+STUDY_FILES["depth"] = [f for f in STUDY_FILES["transformer"] if "transformer" not in f] + ["Results/depth/timing_laptop.json"]
 
 
 def files(study):

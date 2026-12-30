@@ -82,12 +82,12 @@ Stopping rules (`STOPPING` in `train.py`), **every network trains at least 20 ep
 |---|---|---|---|---|---|---|
 | 0.01 s | 0.11 cm | **0.10 cm** | 0.23 cm | 0.25 cm | *0.17 cm* | *0.15 cm* |
 | 0.05 s | 0.55 cm | **0.54 cm** | 2.08 cm | 2.50 cm | *0.84 cm* | *0.85 cm* |
-| 0.1 s | **1.21 cm** | 1.27 cm | 6.09 cm | 8.72 cm | *1.76 cm* | *1.83 cm* |
-| 0.2 s | **3.35 cm** | 3.80 cm | 20.8 cm | 52.3 cm | *3.98 cm* | *4.16 cm* |
-| 0.5 s | 14.2 cm | 18.2 cm | 1.23 m | 1.80 m | ***13.1 cm*** | *13.7 cm* |
-| 1 s | 38.9 cm | 55.9 cm | 2.48 m | 2.59 m | ***33.6 cm*** | *34.8 cm* |
-| 2 s | 94.2 cm | 1.48 m | 3.09 m | 3.04 m | ***83.5 cm*** | *86.4 cm* |
-| 5 s | 2.72 m | 3.89 m | 4.01 m | 3.12 m | ***2.48 m*** | *2.56 m* |
+| 0.1 s | **1.21 cm** | 1.27 cm | 6.09 cm | 8.72 cm | *1.74 cm* | *1.83 cm* |
+| 0.2 s | **3.35 cm** | 3.80 cm | 20.8 cm | 52.3 cm | *3.92 cm* | *4.16 cm* |
+| 0.5 s | 14.2 cm | 18.2 cm | 1.23 m | 1.80 m | ***12.9 cm*** | *13.7 cm* |
+| 1 s | 38.9 cm | 55.9 cm | 2.48 m | 2.59 m | ***33.3 cm*** | *34.8 cm* |
+| 2 s | 94.2 cm | 1.48 m | 3.09 m | 3.04 m | ***82.9 cm*** | *86.4 cm* |
+| 5 s | 2.72 m | 3.89 m | 4.01 m | 3.12 m | ***2.46 m*** | *2.56 m* |
 
 Maximum error of the velocity-only GRU: 1.0 cm one sample ahead, 12.3 cm at 0.1 s, 1.31 m at 1 s.
 Full tables: `summary.md` in each result folder; figure `relative_to_kalman.png` in `Results/comparison/`.
@@ -100,7 +100,7 @@ Full tables: `summary.md` in each result folder; figure `relative_to_kalman.png`
   move, and hitting an absolute position needs millimetre precision on a metre scale.
 - **Velocity-only GRU: the best model of the whole comparison from ~0.1 to ~0.3 s** and within 0.01 cm of the best
   below that: 35 % better than the Kalman filter one sample ahead (0.11 vs 0.17 cm), 31 % better at 0.1 s
-  (1.21 vs 1.76 cm). It has learned how the flight continues over a few frames, which a constant-velocity model
+  (1.21 vs 1.74 cm). It has learned how the flight continues over a few frames, which a constant-velocity model
   cannot express.
 - **Adding position and acceleration (9 features) gives the best one-step model (0.10 cm, best up to 0.05 s) but is
   worse from 0.1 s on**, and much worse at long horizons (56 vs 39 cm at 1 s). The extra inputs help to fit the next
@@ -130,16 +130,16 @@ Training was interrupted once (stopped at a fixed time) and resumed from per-epo
 | window 50 (0.5 s) | 3 651 | 40 (40) | 0.110 cm | **0.10** | 0.51 | 1.11 | 3.21 | 14.8 | 47.2 | 145.6 | 541 |
 | window 100 (1 s) | 3 651 | 40 (39) | 0.111 cm | **0.10** | 0.51 | 1.08 | 3.00 | 12.8 | 36.8 | 94.8 | 283 |
 | **10-step output** | 4 542 | 39 (34) | 0.118 cm | 0.11 | **0.47** | **0.98** | **2.62** | **10.9** | **32.6** | 94.5 | 343 |
-| *Kalman CV* | | | | *0.17* | *0.84* | *1.76* | *3.98* | *13.1* | *33.6* | *83.5* | *248* |
+| *Kalman CV* | | | | *0.17* | *0.84* | *1.74* | *3.92* | *12.9* | *33.3* | *82.9* | *246* |
 
 Mean position error [cm] on the benchmark; best GRU per horizon in bold.
 
 - **10 steps at once is the best GRU, best of all models up to ~1 s at the time of these experiments.** It was later
   overtaken by the LSTM ([../lstm/](../lstm/README.md)) and, beyond 0.87 s, by the transformer; see
   [Results/benchmark/](../../Results/benchmark/README.md). It is 44 % better than the Kalman filter at
-  0.1 s (0.98 vs 1.76 cm), 17 % at 0.5 s (10.9 vs 13.1 cm) and 3 % at 1 s (32.6 vs 33.6 cm). Trained to predict
+  0.1 s (0.98 vs 1.74 cm), 16 % at 0.5 s (10.9 vs 12.9 cm) and 2 % at 1 s (32.6 vs 33.3 cm). Trained to predict
   0.1 s ahead directly, it is iterated 10× less often, so far fewer errors feed back. Beyond ~1 s it falls behind
-  (each block of 10 is still fed back) and at 5 s it is 38 % worse than Kalman.
+  (each block of 10 is still fed back) and at 5 s it is 39 % worse than Kalman.
 - **More capacity (hidden 64, window 50) fits the next frames better but iterates worse.** Both are the best one-step
   models (0.10 cm) and 8–11 % better than the reference at 0.1 s, but from ~0.5 s on their error grows much faster
   (47 cm at 1 s, 5.4 m at 5 s, twice the Kalman filter): a more flexible model reproduces its own small errors more

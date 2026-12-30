@@ -20,8 +20,8 @@ from Algorytms.common.plots import plot_gru_experiments, plot_model_comparison, 
 # Figures and the 3D viewer show the selected model of every algorithm (at most 8, one colour each): the best
 # GRU (10-step output), the best LSTM (LSTM B) and the best transformer (T3); the tables list every evaluated model.
 # The order fixes the colours (also used by Algorytms/benchmark.py).
-MAIN_MODELS = ["kalman/cv_0.336mps", "particle/best", "baselines/constant_velocity", "baselines/linear_ar",
-               "gru/disp_h32_k10", "lstm/best", "transformer/best"]
+MAIN_MODELS = ["kalman/cv_0.250mps", "particle/best", "baselines/constant_velocity", "baselines/linear_ar",
+               "gru/disp_h32_k10", "lstm/best", "transformer/best", "kalman_learned/zuo_mc"]
 # GRU experiments (velocity-only GRU, one change at a time against hidden 32 / window 20 / 1-step output)
 GRU_EXPERIMENTS = {
     "network size (hidden)": {"16": "gru/disp_h16", "32": "gru/disp_h32", "64": "gru/disp_h64"},

@@ -1,11 +1,48 @@
 # Running the studies on the server
 
-Two studies have a ready server bundle and start script:
+Three studies have a ready server bundle and start script:
 
 | study | pack (on this computer) | start (on the server) | results to bring back |
 |---|---|---|---|
 | LSTM vs GRU | `python -m server.make_bundle lstm` | `bash server/run_lstm_study.sh` | `lstm_results.tar.gz` |
 | Transformer | `python -m server.make_bundle transformer` | `bash server/run_transformer_study.sh` | `transformer_results.tar.gz` |
+| Depth (2 / 3 layers) | `python -m server.make_bundle depth` | `bash server/run_depth_study.sh` | `depth_results.tar.gz` |
+
+## Depth study (2 / 3 stacked layers), quick version
+
+On this computer:
+
+```
+.venv/Scripts/python -m server.make_bundle depth
+scp depth_server_bundle.zip sandbox:~
+```
+
+On the server:
+
+```
+ssh sandbox
+mkdir -p ~/depth_study && cd ~/depth_study && unzip -o ~/depth_server_bundle.zip
+tmux new -s depth 'bash server/run_depth_study.sh 2>&1 | tee -a depth_study.log'
+```
+
+What the script does:
+
+- trains 4 variants (GRU 2 and 3 layers, LSTM B 2 and 3 layers) × 5 seeds, 6 at a time, 1 thread each, `nice 19`;
+- evaluates them and compares them with the 1-layer GRU baseline and LSTM B (their evaluations are in the bundle);
+- packs `depth_results.tar.gz`.
+
+Expected time: ~9 h (training step time grows almost linearly with the number of layers: laptop, batch 64,
+1 thread: GRU 9.0 / 16.7 / 23.4 ms, LSTM B 3.7 / 7.2 / 9.8 ms for 1 / 2 / 3 layers; ~47 run-hours on the server
+in total). Progress: `~/ml/bin/python -m Algorytms.depth.run_all status`.
+
+Back on this computer, in the repository root:
+
+```
+scp sandbox:~/depth_study/depth_results.tar.gz .
+tar xzf depth_results.tar.gz
+```
+
+---
 
 ## Transformer study, quick version
 

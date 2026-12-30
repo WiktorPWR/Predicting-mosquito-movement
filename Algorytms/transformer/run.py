@@ -169,7 +169,7 @@ def main():
         return
     lstm_run.SEEDS = SEEDS
     plot_curves(res, OUT_DIR / "error_vs_horizon.png", title="Transformer vs GRU / LSTM")
-    plot_curves(res, OUT_DIR / "relative_to_gru.png", relative=True, ylim=(0.5, 1.4))
+    plot_curves(res, OUT_DIR / "relative_to_gru.png", relative=True)
     write_table(res, OUT_DIR / "results.md")
     print((OUT_DIR / "results.md").read_text(encoding="utf-8"))
 

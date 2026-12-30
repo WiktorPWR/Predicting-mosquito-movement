@@ -25,7 +25,7 @@ def _r(a, nd=2):
 
 
 def model_names():
-    """Result folders (relative to Results/, e.g. 'kalman/cv_0.336mps') shown in the viewer: the main models of
+    """Result folders (relative to Results/, e.g. 'kalman/cv_0.250mps') shown in the viewer: the main models of
     compare_models.MAIN_MODELS that have viewer data (at most 8, one colour each)."""
     from Algorytms.compare_models import MAIN_MODELS
     have = {p.parent.relative_to(RESULTS_DIR).as_posix() for p in RESULTS_DIR.rglob("viewer_data")}
@@ -38,7 +38,7 @@ def model_params(name):
 
 
 def model_label(name):
-    """Display name stored by evaluate() in params.json, e.g. 'Kalman CV (0.336 m/s)'."""
+    """Display name stored by evaluate() in params.json, e.g. 'Kalman CV (0.250 m/s)'."""
     return model_params(name).get("label", name)
 
 

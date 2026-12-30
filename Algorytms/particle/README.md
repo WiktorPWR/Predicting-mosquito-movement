@@ -77,14 +77,14 @@ Best five of 60 (N = 1000, keep 100 %), mean error [cm]:
 | 0.336 | 0.2 | 0.33 | **1.97** | 13.5 | 33.9 | 247 | 1.048 |
 | 0.336 | 0.5 | 0.33 | 2.00 | **13.4** | **33.7** | **246** | 1.050 |
 | 0.672 | 0.2 | **0.24** | 2.22 | 14.6 | 35.9 | 253 | 1.056 |
-| *Kalman CV 0.336* | | *0.17* | *1.76* | *13.1* | *33.6* | *248* | |
+| *Kalman CV 0.250* | | *0.17* | *1.74* | *12.9* | *33.3* | *246* | |
 
 - **0.168 m/s fails completely** (12–29 cm already at 0.1 s): with so little process noise the cloud cannot follow
   the mosquito's manoeuvres and loses it.
 - Too narrow a likelihood (0.05 cm) and too wide (2 cm) are both worse; **0.2–0.5 cm** is the sweet spot.
 - Lower process noise wins at long horizons (smoother velocity), higher at the shortest; the selection criterion
   picks **0.504 m/s / 0.2 cm**, practically tied with 0.336 m/s / 0.2–0.5 cm.
-- With 1000 particles the particle filter is **slightly worse than the Kalman filter at every horizon** — expected
+- With 1000 particles the particle filter is **slightly worse than the Kalman filter up to 4 s** (equal at 5 s) — expected
   for a linear Gaussian motion model, for which the Kalman filter is optimal; the particle filter only approximates it.
 
 ### 2. Number of particles × elite fraction
@@ -125,15 +125,15 @@ Full table: [summary.md](../../Results/particle/best/summary.md); comparison wit
 |---|---|---|---|---|---|---|
 | 0.01 s | 0.22 cm | 0.17 cm | 0.51 cm | 6.9 cm | 100.0 % | 0.17 cm |
 | 0.05 s | 1.02 cm | 0.89 cm | 2.18 cm | 8.8 cm | 99.9 % | 0.84 cm |
-| 0.1 s | 2.05 cm | 1.81 cm | 4.22 cm | 15.4 cm | 97.7 % | 1.76 cm |
-| 0.2 s | 4.45 cm | 3.92 cm | 9.34 cm | 33.2 cm | 66.8 % | 3.98 cm |
-| 0.5 s | 13.9 cm | 11.8 cm | 31.1 cm | 84 cm | 9.6 % | 13.1 cm |
-| 1 s | 34.6 cm | 29.5 cm | 78.3 cm | 1.71 m | 1.0 % | 33.6 cm |
-| 2 s | 84.5 cm | 74.2 cm | 1.83 m | 3.98 m | 0.1 % | 83.5 cm |
-| 5 s | 2.49 m | 2.34 m | 4.94 m | 9.40 m | 0 % | 2.48 m |
+| 0.1 s | 2.05 cm | 1.81 cm | 4.22 cm | 15.4 cm | 97.7 % | 1.74 cm |
+| 0.2 s | 4.45 cm | 3.92 cm | 9.34 cm | 33.2 cm | 66.8 % | 3.92 cm |
+| 0.5 s | 13.9 cm | 11.8 cm | 31.1 cm | 84 cm | 9.6 % | 12.9 cm |
+| 1 s | 34.6 cm | 29.5 cm | 78.3 cm | 1.71 m | 1.0 % | 33.3 cm |
+| 2 s | 84.5 cm | 74.2 cm | 1.83 m | 3.98 m | 0.1 % | 82.9 cm |
+| 5 s | 2.49 m | 2.34 m | 4.94 m | 9.40 m | 0 % | 2.46 m |
 
-The particle filter is **close to but slightly worse than the Kalman filter at every horizon** (+16–30 % up to
-0.2 s, +3–6 % from 0.5 s on, the same at 5 s), and ~40× slower. Its maximum one-sample error (6.9 cm vs 1.35 cm)
+The particle filter is **close to but slightly worse than the Kalman filter at every horizon** (+13–29 % up to
+0.2 s, +7 % at 0.5 s, +1–4 % from 1 s on), and ~40× slower. Its maximum one-sample error (6.9 cm vs 1.43 cm)
 shows occasional moments where the cloud lags behind a sharp manoeuvre.
 (The 0.336 m/s / 0.2 cm noise pair from the noise sweep is slightly better from 0.1 s on — 1.97 cm at 0.1 s —
 but worse one sample ahead; the selection criterion weighs all 12 horizons equally.)
@@ -146,9 +146,9 @@ started from scratch 961 times (every second of every benchmark trajectory):
 | horizon | error after 1 sample | after 2 samples (PF / Kalman) | steady state (PF / Kalman) |
 |---|---|---|---|
 | 0.01 s | 0.57 cm | 0.18 / 0.13 cm | 0.22 / 0.17 cm |
-| 0.1 s | 4.91 cm | 1.95 / 1.70 cm | 2.05 / 1.76 cm |
-| 0.5 s | 23.5 cm | 14.6 / 13.7 cm | 13.9 / 13.1 cm |
-| 1 s | 43.4 cm | 36.8 / 35.0 cm | 34.6 / 33.6 cm |
+| 0.1 s | 4.91 cm | 1.95 / 1.65 cm | 2.05 / 1.74 cm |
+| 0.5 s | 23.5 cm | 14.6 / 13.5 cm | 13.9 / 12.9 cm |
+| 1 s | 43.4 cm | 36.8 / 34.5 cm | 34.6 / 33.3 cm |
 
 - **Both are sensible from the 2nd sample (0.02 s after the start)** at every horizon (error within 15 % of the
   steady state).

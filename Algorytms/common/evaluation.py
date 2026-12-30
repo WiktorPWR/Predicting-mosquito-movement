@@ -119,7 +119,7 @@ def evaluate(model, trajs, extra_params=None, out=None, over_time_figures=False)
     del raw
 
     st.to_csv(out / "horizon_stats.csv", index=False)
-    plot_error_vs_horizon(st, f"{label}: prediction error vs horizon ({len(trajs)} test trajectories)",
+    plot_error_vs_horizon(st, f"{label}: mean prediction error vs horizon ({len(trajs)} test trajectories)",
                           out / "error_vs_horizon.png")
     table = st[st["step"].isin(TABLE_STEPS)].reset_index(drop=True)
     pt = per_traj.round(2)

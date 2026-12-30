@@ -1,0 +1,26 @@
+{
+ "machine": "Bozydar AMD64 Intel64 Family 6 Model 158 Stepping 9, GenuineIntel",
+ "torch": "2.14.1+cpu",
+ "variants": {
+  "gru_l2": {
+   "params": 10878,
+   "weights_bytes": 46917,
+   "call_ms": 1.5337500000214277
+  },
+  "gru_l3": {
+   "params": 17214,
+   "weights_bytes": 73337,
+   "call_ms": 2.25735000003624
+  },
+  "lstm_b_l2": {
+   "params": 14558,
+   "weights_bytes": 61637,
+   "call_ms": 0.45604999991155637
+  },
+  "lstm_b_l3": {
+   "params": 23006,
+   "weights_bytes": 96505,
+   "call_ms": 0.5967499999997017
+  }
+ }
+}
